@@ -1,161 +1,129 @@
-[DEPRECIATED]: because this platform can face legal issues
+# 🎮 AccountXchange
 
-# Turborepo starter
+> [!WARNING]
+> **ARCHIVED & DEPRECATED:** This repository is no longer maintained and has been archived. Operating a marketplace for buying and selling game accounts can violate the Terms of Service (ToS) of many major game publishers (such as Steam, Tencent, Supercell, etc.), which could potentially lead to legal complications or account bans. Use this codebase for educational purposes only.
 
-This Turborepo starter is maintained by the Turborepo core team.
+> A robust, zero-risk, and legally compliant game account marketplace.
 
-## Using this example
+AccountXchange is a secure platform where gamers can buy and sell accounts for popular games (Steam, PUBG Mobile, Free Fire, Clash of Clans) without the fear of getting scammed. It enforces a strict **Escrow State Machine**, mandates **KYC Verification**, and automatically generates **Government-compliant Legal Transfer Notices** to ensure 100% secure transactions.
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## 🌟 Key Features
+
+*   **Zero-Risk Escrow System**: Funds are held securely and only released when the buyer confirms full access to the account.
+*   **Legal Compliance**: Automatically generates binding Legal Transfer Notices (IT Act 2000 compliant) that both parties must digitally sign before credentials are exchanged.
+*   **Identity Verification (KYC)**: Mandatory government ID verification via Supabase secure storage before users can sell accounts or withdraw funds.
+*   **Security Checklist Enforcement**: Sellers must explicitly confirm the removal of recovery emails, linked phone numbers, and 2FA before listing.
+*   **Listing Fee Integration**: Integrated Razorpay checkout for listing fees to prevent spam and ensure serious sellers.
+*   **Admin Dispute Resolution Center**: Full admin dashboard to manage KYC approvals and adjudicate escrow disputes with submitted evidence.
+
+---
+
+## 🛠️ Tech Stack & Architecture
+
+Built as a high-performance Monorepo using **Turborepo** and **Bun**.
+
+### Frontend (`apps/client`)
+*   **Framework**: React 19 (SPA via Bun HTTP Server)
+*   **Styling**: Tailwind CSS v4 + Radix UI Primitives
+*   **State & Data Fetching**: TanStack Query + tRPC Client
+*   **Routing**: React Router DOM v6
+
+### Backend (`apps/server`)
+*   **API Framework**: Hono.js
+*   **RPC Layer**: tRPC (End-to-end type safety)
+*   **Database**: NeonDB (Serverless PostgreSQL)
+*   **ORM**: Drizzle ORM
+*   **Authentication & Storage**: Supabase (JWTs & RLS Policies)
+*   **Payment Gateway**: Razorpay Integration
+
+### Infrastructure (`packages/*`)
+*   `@accountxchange/ui`: Shared React component library
+*   `@accountxchange/eslint-config`: Shared linting rules
+*   `@accountxchange/typescript-config`: Shared tsconfig bases
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+*   [Bun](https://bun.sh/) installed locally
+*   A [Supabase](https://supabase.com/) Project
+*   A [NeonDB](https://neon.tech/) Postgres Database
+*   A [Razorpay](https://razorpay.com/) Account
+
+### 1. Clone & Install
+```bash
+git clone https://github.com/your-username/accountXchange.git
+cd accountXchange
+bun install
 ```
 
-## What's inside?
+### 2. Environment Variables
+You need to set up environment variables in both the `apps/server` and `apps/client` directories.
 
-This Turborepo includes the following packages/apps:
+**`apps/server/.env`**
+```env
+# Database
+DATABASE_URL="postgresql://user:pass@ep-rest-of-url.neon.tech/dbname?sslmode=require"
 
-### Apps and Packages
+# Supabase
+SUPABASE_URL="https://your-project.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+# Razorpay
+RAZORPAY_KEY_ID="rzp_test_..."
+RAZORPAY_SECRET="your_razorpay_secret"
 ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+**`apps/client/.env`**
+```env
+VITE_API_URL="http://localhost:8989"
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+### 3. Database Migration
+Push the Drizzle ORM schema to your Neon database:
+```bash
+cd apps/server
+bun run db:push
 ```
 
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+### 4. Run the Development Server
+Start both the Hono backend and the React frontend simultaneously using Turborepo:
+```bash
+# from the root directory
+bun run dev
 ```
+*   Client will run on `http://localhost:3000`
+*   Server will run on `http://localhost:8989`
 
-### Develop
+---
 
-To develop all apps and packages, run the following command:
+## 🛡️ Escrow Transaction Pipeline
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+To guarantee safety, every transaction follows a strict state machine defined in the Drizzle schema:
 
-```sh
-cd my-turborepo
-turbo dev
-```
+1.  **Funded**: Buyer pays the asking price into escrow.
+2.  **Awaiting Legal Signatures**: Both parties digitally sign the system-generated Legal Transfer Notice.
+3.  **Credentials Exchanged**: Seller provides credentials securely.
+4.  **Warranty Hold**: A 24-48 hour cooling-off period where the buyer verifies full control (changing emails/passwords).
+5.  **Released / Disputed**: Funds are either released to the seller or locked for Admin arbitration.
 
-Without global `turbo`, use your package manager:
+---
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+## 🤝 Contributing
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+Contributions are welcome! Please ensure you follow the established SOLID principles and architectural guidelines located in `.agents/instructions.md`.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+1.  Fork the Project
+2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4.  Push to the Branch (`git push origin feature/AmazingFeature`)
+5.  Open a Pull Request
 
-```sh
-turbo dev --filter=web
-```
+---
 
-Without global `turbo`:
+## 📄 License
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+This project is licensed under the MIT License - see the LICENSE file for details.
