@@ -1,18 +1,24 @@
 {
   "name": "server",
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "bun run --hot src/index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@hono/node-server": "^2.0.3",
     "@hono/trpc-server": "^0.4.2",
     "@neondatabase/serverless": "^1.1.0",
+    "@supabase/supabase-js": "^2.106.2",
     "@trpc/server": "^11.17.0",
     "@types/pg": "^8.20.0",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.12.21",
     "pg": "^8.21.0",
+    "razorpay": "^2.9.6",
     "zod": "^4.4.3"
   },
   "devDependencies": {

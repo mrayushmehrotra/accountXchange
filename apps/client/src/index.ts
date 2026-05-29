@@ -1,41 +1,28 @@
+/**
+ * Client entry point — serves the React SPA via Bun's native HTML router.
+ * Do NOT add business logic here. Keep it as a thin server bootstrapper.
+ */
 import { serve } from "bun";
 import index from "./index.html";
 
 const server = serve({
   routes: {
-    // Serve index.html for all unmatched routes.
+    // All routes handled by the React SPA (react-router-dom)
     "/*": index,
-
-    "/api/hello": {
-      async GET(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "GET",
-        });
-      },
-      async PUT(req) {
-        return Response.json({
-          message: "Hello, world!",
-          method: "PUT",
-        });
-      },
-    },
-
-    "/api/hello/:name": async req => {
-      const name = req.params.name;
-      return Response.json({
-        message: `Hello, ${name}!`,
-      });
-    },
   },
 
   development: process.env.NODE_ENV !== "production" && {
-    // Enable browser hot reloading in development
     hmr: true,
-
-    // Echo console logs from the browser to the server
     console: true,
   },
 });
 
-console.log(`🚀 Server running at ${server.url}`);
+// Use structured log format consistent with backend audit.ts
+console.log(
+  JSON.stringify({
+    level: "info",
+    event: "client.server_started",
+    url: server.url.toString(),
+    ts: new Date().toISOString(),
+  })
+);

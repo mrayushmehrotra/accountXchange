@@ -1,39 +1,62 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { APITester } from "./APITester";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { httpBatchLink } from "@trpc/client";
+import { createTRPCReact } from "@trpc/react-query";
+import { useState } from "react";
+import { AuthProvider } from "./store/auth";
+import { trpc } from "./api/trpc";
+import { Layout } from "./components/common/Layout";
+import { MarketplaceFeed } from "./components/marketplace/MarketplaceFeed";
+import { AuthForm } from "./components/auth/AuthForm";
+import { KycForm } from "./components/auth/KycForm";
+import { SellAccountWizard } from "./components/marketplace/SellAccountWizard";
+import { CheckoutFlow } from "./components/escrow/CheckoutFlow";
+import { MyTransactions } from "./pages/MyTransactions";
+import { AccountDetail } from "./pages/AccountDetail";
+import { AdminDashboard } from "./components/admin/AdminDashboard";
 import "./index.css";
 
-import logo from "./logo.svg";
-import reactLogo from "./react.svg";
+const API_URL =
+  (typeof import.meta !== "undefined" && (import.meta as unknown as Record<string, unknown>).env
+    ? ((import.meta as unknown as Record<string, unknown>).env as Record<string, string>).VITE_API_URL
+    : null) ?? "http://localhost:8989";
 
 export function App() {
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } }));
+  const [trpcClient] = useState(() =>
+    trpc.createClient({
+      links: [
+        httpBatchLink({
+          url: `${API_URL}/trpc`,
+          headers() {
+            const token = typeof localStorage !== "undefined" ? localStorage.getItem("sb-access-token") : null;
+            return token ? { Authorization: `Bearer ${token}` } : {};
+          },
+        }),
+      ],
+    })
+  );
+
   return (
-    <div className="container mx-auto p-8 text-center relative z-10">
-      <div className="flex justify-center items-center gap-8 mb-8">
-        <img
-          src={logo}
-          alt="Bun Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
-        />
-        <img
-          src={reactLogo}
-          alt="React Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#61dafbaa] [animation:spin_20s_linear_infinite]"
-        />
-      </div>
-      <Card>
-        <CardHeader className="gap-4">
-          <CardTitle className="text-3xl font-bold">Bun + React</CardTitle>
-          <CardDescription>
-            Edit <code className="rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono">src/App.tsx</code> and save to
-            test HMR
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <APITester />
-        </CardContent>
-      </Card>
-    </div>
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route path="/" element={<MarketplaceFeed />} />
+                <Route path="/auth" element={<AuthForm />} />
+                <Route path="/kyc" element={<KycForm />} />
+                <Route path="/sell" element={<SellAccountWizard />} />
+                <Route path="/checkout" element={<CheckoutFlow />} />
+                <Route path="/listing/:id" element={<AccountDetail />} />
+                <Route path="/transactions" element={<MyTransactions />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </trpc.Provider>
   );
 }
-
-export default App;

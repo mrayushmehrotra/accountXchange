@@ -1,3 +1,5 @@
+[DEPRECIATED]: because this platform can face legal issues
+
 # Turborepo starter
 
 This Turborepo starter is maintained by the Turborepo core team.
